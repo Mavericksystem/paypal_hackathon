@@ -1,6 +1,4 @@
 package nim
-package nim
-
 
 const PromptVersion = "v4"
 
