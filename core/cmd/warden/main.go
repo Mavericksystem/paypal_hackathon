@@ -14,6 +14,7 @@ import (
 	"github.com/Mavericksystem/warden/core/internal/config"
 	"github.com/Mavericksystem/warden/core/internal/db"
 	"github.com/Mavericksystem/warden/core/internal/intents"
+	"github.com/Mavericksystem/warden/core/internal/nim"
 	"github.com/Mavericksystem/warden/core/internal/policystore"
 )
 
@@ -45,9 +46,19 @@ func run(log *slog.Logger) error {
 
 	store := policystore.New(pool)
 
-	svc := intents.New(pool, store, nil)
-
-	log.Warn("no AI checker is configured: every intent that passes the policy rules goes to human approval")
+	// A nil interface (not a nil *nim.Client) makes intents fail closed to human approval.
+	var checker intents.Checker
+	nimCfg, err := nim.ConfigFromEnv(os.Getenv)
+	switch {
+	case err == nil:
+		checker = nim.New(nimCfg)
+		log.Info("AI checker enabled", "model", nimCfg.Model, "prompt_version", nim.PromptVersion)
+	case errors.Is(err, nim.ErrNoAPIKey):
+		log.Warn("no AI checker is configured: every intent that passes the policy rules goes to human approval")
+	default:
+		return err // a bad NIM_* setting must not silently turn the AI check off
+	}
+	svc := intents.New(pool, store, checker)
 	if !cfg.Loopback() {
 		log.Warn("listening on a non loopback address and there is no authentication yet", "addr", cfg.ListenAddr)
 	}
