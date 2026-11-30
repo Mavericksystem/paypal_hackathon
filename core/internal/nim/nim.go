@@ -77,13 +77,13 @@ type chatRequest struct {
 	Model       string    `json:"model"`
 	Messages    []message `json:"messages"`
 	MaxTokens   int       `json:"max_tokens"`
-	Temperature float64 `json:"temperature"`
+	Temperature float64   `json:"temperature"`
 }
 
 type chatResponse struct {
 	Choices []struct {
 		FinishReason string `json:"finish_reason"`
-		Message struct {
+		Message      struct {
 			Content string `json:"content"`
 		} `json:"message"`
 	} `json:"choices"`
@@ -99,7 +99,7 @@ func (c *Client) Check(ctx context.Context, in intents.CheckInput) (intents.Chec
 			{Role: "system", Content: systemPrompt},
 			{Role: "user", Content: userMessage(in)},
 		},
-		MaxTokens: c.cfg.MaxTokens,
+		MaxTokens:   c.cfg.MaxTokens,
 		Temperature: 0.0,
 	})
 	if err != nil {
