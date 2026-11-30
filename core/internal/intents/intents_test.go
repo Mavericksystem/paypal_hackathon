@@ -769,3 +769,19 @@ func TestCreateContextFieldsReachAIAndAreHashedInAudit(t *testing.T) {
 	}
 	verifyChain(t, pool)
 }
+
+func TestCreateIdempotencyConflictOnSellerText(t *testing.T) {
+	pool := testutil.NewPool(t)
+	svc := New(pool, testPolicy, verdictChecker(ai.Allow, "ok"))
+	budget := newBudget(t, pool, 1_000_000)
+
+	in := input(budget, "k-seller", 1_000)
+	in.Item, in.Quantity, in.SellerText = "API credits", 1, "page A"
+	if _, err := svc.Create(context.Background(), in); err != nil {
+		t.Fatalf("first create: %v", err)
+	}
+	in.SellerText = "page B"
+	if _, err := svc.Create(context.Background(), in); !errors.Is(err, ErrIdempotencyConflict) {
+		t.Fatalf("err = %v, want ErrIdempotencyConflict", err)
+	}
+}
