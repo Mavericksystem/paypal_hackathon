@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -21,6 +22,32 @@ func TestSystemPromptMatchesEvaluatedPrompt(t *testing.T) {
 	sum := sha256.Sum256([]byte(systemPrompt))
 	if got := hex.EncodeToString(sum[:])[:16]; got != wantPromptSHA {
 		t.Fatalf("system prompt differs from the evaluated v4 prompt: %s", got)
+	}
+}
+
+func TestConfigFromEnvErrors(t *testing.T) {
+	tests := []struct {
+		name        string
+		env         map[string]string
+		wantNoAPIKey bool
+	}{
+		{name: "missing API key", env: map[string]string{}, wantNoAPIKey: true},
+		{
+			name:        "invalid max tokens",
+			env:         map[string]string{"NVIDIA_API_KEY": "k", "NIM_MAX_TOKENS": "invalid"},
+			wantNoAPIKey: false,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			_, err := ConfigFromEnv(func(key string) string { return tt.env[key] })
+			if err == nil {
+				t.Fatal("expected an error")
+			}
+			if got := errors.Is(err, ErrNoAPIKey); got != tt.wantNoAPIKey {
+				t.Fatalf("errors.Is(err, ErrNoAPIKey) = %t, want %t (err: %v)", got, tt.wantNoAPIKey, err)
+			}
+		})
 	}
 }
 
