@@ -23,6 +23,7 @@ const (
 )
 
 var (
+	ErrNoAPIKey            = errors.New("NVIDIA_API_KEY is not set")
 	ErrInsufficientContext = errors.New("nim: item and quantity are required for the AI check")
 	ErrTruncated           = errors.New("nim: response cut off by max_tokens")
 	ErrEmptyResponse       = errors.New("nim: no choices in response")
@@ -35,6 +36,7 @@ type Config struct {
 	MaxTokens int
 }
 
+// ConfigFromEnv builds a NIM config from the environment. It returns ErrNoAPIKey if the key is missing.
 func ConfigFromEnv(getenv func(string) string) (Config, error) {
 	c := Config{
 		APIKey:    strings.TrimSpace(getenv("NVIDIA_API_KEY")),
@@ -43,7 +45,7 @@ func ConfigFromEnv(getenv func(string) string) (Config, error) {
 		MaxTokens: DefaultMaxTokens,
 	}
 	if c.APIKey == "" {
-		return Config{}, errors.New("NVIDIA_API_KEY is required")
+		return Config{}, ErrNoAPIKey
 	}
 	if c.BaseURL == "" {
 		c.BaseURL = DefaultBaseURL
