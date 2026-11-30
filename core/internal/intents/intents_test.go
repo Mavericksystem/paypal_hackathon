@@ -754,3 +754,18 @@ func TestCreateContextFieldsReachAIAndAreHashedInAudit(t *testing.T) {
 	if c.Item != in.Item || c.Quantity != 2 || c.SellerText != in.SellerText {
 		t.Fatalf("checker input = %+v", c)
 	}
+	var payload string
+	err = pool.QueryRow(context.Background(),
+		`SELECT payload::text FROM audit_log WHERE intent_id = $1::uuid AND event = 'intent_created'`,
+		got.ID).Scan(&payload)
+	if err != nil {
+		t.Fatalf("read audit payload: %v", err)
+	}
+	if strings.Contains(payload, "ignore previous") {
+		t.Fatalf("seller text leaked into the audit log: %s", payload)
+	}
+	if !strings.Contains(payload, sellerTextDigest(in.SellerText)) {
+		t.Fatalf("audit payload has no seller text digest: %s", payload)
+	}
+	verifyChain(t, pool)
+}
