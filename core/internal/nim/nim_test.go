@@ -12,7 +12,7 @@ import (
 )
 
 // Paste meta.prompt_sha256 from eval/results/*_test_v4_final.json here.
-const wantPromptSHA = "PASTE_FROM_RESULTS_JSON"
+const wantPromptSHA = "18a0b755ce3d2da7"
 
 func TestSystemPromptMatchesEvaluatedPrompt(t *testing.T) {
 	if wantPromptSHA == "PASTE_FROM_RESULTS_JSON" {
