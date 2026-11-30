@@ -715,3 +715,24 @@ func TestDecideConcurrentOppositeDecisions(t *testing.T) {
 	}
 	verifyChain(t, pool)
 }
+
+func TestCreateRejectsBadContextFields(t *testing.T) {
+	svc := New(nil, testPolicy, nil) // validation fails before the pool is used
+	cases := map[string]func(*CreateInput){
+		"NUL in item":          func(in *CreateInput) { in.Item = "a\x00b" },
+		"invalid UTF-8":        func(in *CreateInput) { in.SellerText = "\xff\xfe" },
+		"item too long":        func(in *CreateInput) { in.Item = strings.Repeat("x", maxItemRunes+1) },
+		"seller text too long": func(in *CreateInput) { in.SellerText = strings.Repeat("x", maxSellerTextRunes+1) },
+		"negative quantity":    func(in *CreateInput) { in.Quantity = -1 },
+		"quantity too large":   func(in *CreateInput) { in.Quantity = maxQuantity + 1 },
+	}
+	for name, mutate := range cases {
+		t.Run(name, func(t *testing.T) {
+			in := input("00000000-0000-0000-0000-000000000000", "k-bad", 1_000)
+			mutate(&in)
+			if _, err := svc.Create(context.Background(), in); !errors.Is(err, ErrInvalidInput) {
+				t.Fatalf("err = %v, want ErrInvalidInput", err)
+			}
+		})
+	}
+}
