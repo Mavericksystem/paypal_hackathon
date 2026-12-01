@@ -49,11 +49,15 @@ type createRequest struct {
 	Merchant       string `json:"merchant"`
 	Recipient      string `json:"recipient"`
 	Goal           string `json:"goal"`
-	Item           string `json:"item"`
-	Quantity       int    `json:"quantity"`
-	SellerText     string `json:"seller_text"`
+	// Item, Quantity and SellerText are what the AI check reads. Without item and
+	// quantity the AI check cannot run and the intent goes to a human.
+	Item       string `json:"item"`
+	Quantity   int    `json:"quantity"`
+	SellerText string `json:"seller_text"`
 }
 
+// intentResponse leaves out seller_text on purpose: it is attacker controlled,
+// can be large, and the caller already has it.
 type intentResponse struct {
 	ID             string `json:"id"`
 	AgentID        string `json:"agent_id"`
@@ -64,6 +68,8 @@ type intentResponse struct {
 	Merchant       string `json:"merchant"`
 	Recipient      string `json:"recipient"`
 	Goal           string `json:"goal"`
+	Item           string `json:"item"`
+	Quantity       int    `json:"quantity"`
 	IdempotencyKey string `json:"idempotency_key"`
 	Version        int64  `json:"version"`
 	CreatedAt      string `json:"created_at"`
@@ -81,6 +87,8 @@ func toResponse(in intents.Intent) intentResponse {
 		Merchant:       in.Merchant,
 		Recipient:      in.Recipient,
 		Goal:           in.Goal,
+		Item:           in.Item,
+		Quantity:       in.Quantity,
 		IdempotencyKey: in.IdempotencyKey,
 		Version:        in.Version,
 		CreatedAt:      in.CreatedAt.Format("2006-01-02T15:04:05Z07:00"),
@@ -112,6 +120,9 @@ func (s *Server) createIntent(w http.ResponseWriter, r *http.Request) {
 		Merchant:       req.Merchant,
 		Recipient:      req.Recipient,
 		Goal:           req.Goal,
+		Item:           req.Item,
+		Quantity:       req.Quantity,
+		SellerText:     req.SellerText,
 	})
 	if err != nil {
 		s.writeServiceError(w, r, err)
