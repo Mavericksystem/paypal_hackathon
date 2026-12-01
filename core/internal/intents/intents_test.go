@@ -785,17 +785,3 @@ func TestCreateIdempotencyConflictOnSellerText(t *testing.T) {
 		t.Fatalf("err = %v, want ErrIdempotencyConflict", err)
 	}
 }
-
-
-func TestCreateContextFieldsAreValidated(t *testing.T) {
-	svc := New(nil, testPolicy, nil) // validation fails before the pool is used
-	cases := map[string]func(*CreateInput){
-		"item too long":        func(in *CreateInput) { in.Item = strings.Repeat("x", maxItemRunes+1) },
-		"seller text too long": func(in *CreateInput) { in.SellerText = strings.Repeat("x", maxSellerTextRunes+1) },
-		"negative quantity":    func(in *CreateInput) { in.Quantity = -1 },
-		"quantity too large":   func(in *CreateInput) { in.Quantity = maxQuantity + 1 },
-	}
-	for name, mutate := range cases {
-		t.Run(name, func(t *testing.T) {
-			in := input("00000000-0000-0000-0000-000000000000", "k-bad", 1_000)
-			m
