@@ -46,3 +46,25 @@ func TestCreateIntentPassesContextFieldsToService(t *testing.T) {
 		t.Fatalf("seller_text must not be echoed back, got %q", out.SellerText)
 	}
 }
+
+func TestCreateIntentRejectsWrongContextFieldTypes(t *testing.T) {
+	cases := map[string]string{
+		"quantity as string":  `{"quantity":"2"}`,
+		"fractional quantity": `{"quantity":1.5}`,
+		"item as number":      `{"item":5}`,
+		"seller text as list": `{"seller_text":["a"]}`,
+	}
+	for name, body := range cases {
+		body := body
+		t.Run(name, func(t *testing.T) {
+			svc := &fakeSvc{}
+			rec := do(t, api.New(svc, quietLogger()), "POST", "/intents", body)
+			if rec.Code != http.StatusBadRequest || errCode(t, rec) != "invalid_request" {
+				t.Fatalf("status = %d body = %s", rec.Code, rec.Body.String())
+			}
+			if svc.creates != 0 {
+				t.Fatalf("service was called for a bad body")
+			}
+		})
+	}
+}
