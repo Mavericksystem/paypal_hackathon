@@ -68,3 +68,15 @@ func TestCreateIntentRejectsWrongContextFieldTypes(t *testing.T) {
 		})
 	}
 }
+
+ype fakeNIM struct {
+	mu    sync.Mutex
+	calls int
+	users []string // user message of every call
+}
+
+func (f *fakeNIM) snapshot() (int, []string) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return f.calls, append([]string(nil), f.users...)
+}
