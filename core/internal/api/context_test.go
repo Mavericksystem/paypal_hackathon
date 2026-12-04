@@ -133,3 +133,22 @@ func e2eBody(t *testing.T, budget, key, item string, quantity int, sellerText st
 	}
 	return string(b)
 }
+
+func TestEndToEndAICheckReceivesContextFromHTTP(t *testing.T) {
+	pool := testutil.NewPool(t) // skips when DATABASE_URL is unset
+	ctx := context.Background()
+	budget, err := ledger.CreateBudget(ctx, pool, "e2e-ai", "USD", 1_000_000, "", nil)
+	if err != nil {
+		t.Fatalf("create budget: %v", err)
+	}
+	store := policystore.New(pool)
+	err = store.Put(ctx, "tester", policystore.Input{
+		AgentID: "agent-1", BudgetID: budget, AllowedMerchants: []string{"acme"}, Currency: "USD",
+		MaxPerPaymentMinor: 100_000, AutoApproveMaxMinor: 5_000,
+	})
+	if err != nil {
+		t.Fatalf("put policy: %v", err)
+	}
+	fake, url := newFakeNIM(t, "allow")
+	checker := nim.New(nim.Config{APIKey: "test-key", BaseURL: url, Model: "test-model", MaxTokens: 100})
+	h := api.New(intents.New(pool, store, checker), quietLogger())
