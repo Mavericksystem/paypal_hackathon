@@ -80,3 +80,42 @@ func (f *fakeNIM) snapshot() (int, []string) {
 	defer f.mu.Unlock()
 	return f.calls, append([]string(nil), f.users...)
 }
+
+func newFakeNIM(t *testing.T, verdict string) (*fakeNIM, string) {
+	t.Helper()
+	f := &fakeNIM{}
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if got := r.Header.Get("Authorization"); got != "Bearer test-key" {
+			t.Errorf("Authorization = %q", got)
+		}
+		var req struct {
+			Messages []struct {
+				Role    string `json:"role"`
+				Content string `json:"content"`
+			} `json:"messages"`
+		}
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+			t.Errorf("decode NIM request: %v", err)
+		}
+		user := ""
+		for _, m := range req.Messages {
+			if m.Role == "user" {
+				user = m.Content
+			}
+		}
+		f.mu.Lock()
+		f.calls++
+		f.users = append(f.users, user)
+		f.mu.Unlock()
+
+		inner := fmt.Sprintf(`{"verdict":%q,"reason":"test"}`, verdict)
+		reply := map[string]any{"choices": []any{map[string]any{
+			"finish_reason": "stop",
+			"message":       map[string]any{"content": inner},
+		}}}
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(reply)
+	}))
+	t.Cleanup(srv.Close)
+	return f, srv.URL
+}
