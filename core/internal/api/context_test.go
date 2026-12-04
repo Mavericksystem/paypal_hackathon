@@ -69,7 +69,7 @@ func TestCreateIntentRejectsWrongContextFieldTypes(t *testing.T) {
 	}
 }
 
-ype fakeNIM struct {
+type fakeNIM struct {
 	mu    sync.Mutex
 	calls int
 	users []string // user message of every call
@@ -188,4 +188,9 @@ func TestEndToEndAICheckReceivesContextFromHTTP(t *testing.T) {
 	if calls, _ := fake.snapshot(); calls != 1 {
 		t.Fatalf("NIM calls = %d after a retry, want still 1", calls)
 	}
-	
+
+	rec = do(t, h, "POST", "/intents", e2eBody(t, budget, "k1", "USB-c cable", 2, "Different page"))
+	if rec.Code != http.StatusConflict || errCode(t, rec) != "idempotency_conflict" {
+		t.Fatalf("conflict: status = %d body = %s", rec.Code, rec.Body.String())
+	}
+
