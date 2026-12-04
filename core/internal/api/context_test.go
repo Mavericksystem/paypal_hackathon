@@ -169,3 +169,14 @@ func TestEndToEndAICheckReceivesContextFromHTTP(t *testing.T) {
 			t.Fatalf("NIM user message lacks %q:\n%s", want, users[0])
 		}
 	}
+
+	rec = do(t, h, "POST", "/intents", e2eBody(t, budget, "k2", "", 0, "In stock."))
+	if rec.Code != http.StatusOK {
+		t.Fatalf("status = %d body = %s", rec.Code, rec.Body.String())
+	}
+	if st := decodeIntent(t, rec).State; st != "pending_approval" {
+		t.Fatalf("state = %q, want pending_approval", st)
+	}
+	if calls, _ := fake.snapshot(); calls != 1 {
+		t.Fatalf("NIM calls = %d after an intent without item, want still 1", calls)
+	}
