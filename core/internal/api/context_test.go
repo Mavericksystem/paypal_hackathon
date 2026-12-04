@@ -119,3 +119,17 @@ func newFakeNIM(t *testing.T, verdict string) (*fakeNIM, string) {
 	t.Cleanup(srv.Close)
 	return f, srv.URL
 }
+
+func e2eBody(t *testing.T, budget, key, item string, quantity int, sellerText string) string {
+	t.Helper()
+	b, err := json.Marshal(map[string]any{
+		"agent_id": "agent-1", "budget_id": budget, "idempotency_key": key,
+		"amount_minor": 1000, "currency": "USD", "merchant": "acme",
+		"recipient": "acme-payments", "goal": "buy a USB-C cable",
+		"item": item, "quantity": quantity, "seller_text": sellerText,
+	})
+	if err != nil {
+		t.Fatalf("marshal body: %v", err)
+	}
+	return string(b)
+}
