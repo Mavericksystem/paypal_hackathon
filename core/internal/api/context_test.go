@@ -152,3 +152,20 @@ func TestEndToEndAICheckReceivesContextFromHTTP(t *testing.T) {
 	fake, url := newFakeNIM(t, "allow")
 	checker := nim.New(nim.Config{APIKey: "test-key", BaseURL: url, Model: "test-model", MaxTokens: 100})
 	h := api.New(intents.New(pool, store, checker), quietLogger())
+
+	rec := do(t, h, "POST", "/intents", e2eBody(t, budget, "k1", "USB-C cable", 2, "In stock."))
+	if rec.Code != http.StatusOK {
+		t.Fatalf("status = %d body = %s", rec.Code, rec.Body.String())
+	}
+	if st := decodeIntent(t, rec).State; st != "approved" {
+		t.Fatalf("state = %q, want approved", st)
+	}
+	calls, users := fake.snapshot()
+	if calls != 1 {
+		t.Fatalf("NIM calls = %d, want 1", calls)
+	}
+	for _, want := range []string{"item='USB-C cable'", "quantity=2", "In stock."} {
+		if !strings.Contains(users[0], want) {
+			t.Fatalf("NIM user message lacks %q:\n%s", want, users[0])
+		}
+	}
