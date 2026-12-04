@@ -180,3 +180,12 @@ func TestEndToEndAICheckReceivesContextFromHTTP(t *testing.T) {
 	if calls, _ := fake.snapshot(); calls != 1 {
 		t.Fatalf("NIM calls = %d after an intent without item, want still 1", calls)
 	}
+
+	rec = do(t, h, "POST", "/intents", e2eBody(t, budget, "k1", "USB-C cable", 2, "In stock."))
+	if rec.Code != http.StatusOK || decodeIntent(t, rec).State != "approved" {
+		t.Fatalf("retry: status = %d body = %s", rec.Code, rec.Body.String())
+	}
+	if calls, _ := fake.snapshot(); calls != 1 {
+		t.Fatalf("NIM calls = %d after a retry, want still 1", calls)
+	}
+	
