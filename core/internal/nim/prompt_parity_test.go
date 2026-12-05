@@ -33,7 +33,7 @@ func TestSystemPromptEqualsEvalRunnerPrompt(t *testing.T) {
 			path, i, snippet(systemPrompt, i), snippet(want, i))
 	}
 
-	v := regexp.MustCompile(`PROMPT_VERSION\S*=\S*"([^"]+)"`).FindStringSubmatch(src)
+	v := regexp.MustCompile(`(?m)^PROMPT_VERSION\s*=\s*"([^"]+)"`).FindStringSubmatch(src)
 	if v == nil {
 		t.Fatalf("PROMPT_VERSION not found in %s", path)
 	}
