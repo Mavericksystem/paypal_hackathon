@@ -3,11 +3,19 @@ package api_test
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"net/http"
+	"net/http/httptest"
+	"strings"
+	"sync"
 	"testing"
 
 	"github.com/Mavericksystem/warden/core/internal/api"
 	"github.com/Mavericksystem/warden/core/internal/intents"
+	"github.com/Mavericksystem/warden/core/internal/ledger"
+	"github.com/Mavericksystem/warden/core/internal/nim"
+	"github.com/Mavericksystem/warden/core/internal/policystore"
+	"github.com/Mavericksystem/warden/core/internal/testutil"
 )
 
 // These tests use helpers from api_test.go in the same package: fakeSvc, do,
@@ -198,3 +206,4 @@ func TestEndToEndAICheckReceivesContextFromHTTP(t *testing.T) {
 	if rec.Code != http.StatusBadRequest || errCode(t, rec) != "invalid_request" {
 		t.Fatalf("oversized seller text: status = %d body = %s", rec.Code, rec.Body.String())
 	}
+}
