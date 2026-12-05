@@ -27,14 +27,14 @@ func TestSystemPromptMatchesEvaluatedPrompt(t *testing.T) {
 
 func TestConfigFromEnvErrors(t *testing.T) {
 	tests := []struct {
-		name        string
-		env         map[string]string
+		name         string
+		env          map[string]string
 		wantNoAPIKey bool
 	}{
 		{name: "missing API key", env: map[string]string{}, wantNoAPIKey: true},
 		{
-			name:        "invalid max tokens",
-			env:         map[string]string{"NVIDIA_API_KEY": "k", "NIM_MAX_TOKENS": "invalid"},
+			name:         "invalid max tokens",
+			env:          map[string]string{"NVIDIA_API_KEY": "k", "NIM_MAX_TOKENS": "invalid"},
 			wantNoAPIKey: false,
 		},
 	}
