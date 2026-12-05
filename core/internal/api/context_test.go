@@ -202,7 +202,7 @@ func TestEndToEndAICheckReceivesContextFromHTTP(t *testing.T) {
 		t.Fatalf("conflict: status = %d body = %s", rec.Code, rec.Body.String())
 	}
 
-	rec = do(t, h, "POST", "/intents", e2eBody(t,  budget, "k3", "USB-C cable", 1, strings.Repeat("a", 8001)))
+	rec = do(t, h, "POST", "/intents", e2eBody(t, budget, "k3", "USB-C cable", 1, strings.Repeat("a", 8001)))
 	if rec.Code != http.StatusBadRequest || errCode(t, rec) != "invalid_request" {
 		t.Fatalf("oversized seller text: status = %d body = %s", rec.Code, rec.Body.String())
 	}
