@@ -1,21 +1,15 @@
 package main
 
 import (
-	"bufio"
-	"bytes"
 	"context"
 	"crypto/rand"
 	"encoding/hex"
 	"encoding/json"
-	"flag"
 	"fmt"
 	"io"
-	"net"
 	"net/http"
 	"net/url"
-	"os"
 	"strings"
-	"time"
 )
 
 const defaultBase = "https://api-m.sandbox.paypal.com"
@@ -56,3 +50,28 @@ func (c *client) fetchToken(ctx context.Context) error {
 	if err != nil {
 		return fmt.Errorf("token request: %w", err)
 	}
+
+	defer resp.Body.Close()
+	raw, err := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
+	if err != nil {
+		return fmt.Errorf("read token response: %w", err)
+	}
+	if resp.StatusCode != http.StatusOK {
+		return fmt.Errorf("token: HTTP %d: %s (debug-id=%s)",
+			resp.StatusCode, raw, resp.Header.Get("PayPal-Debug-Id"))
+	}
+	var t struct {
+		AccessToken string `json:"access_token"`
+		ExpiresIn   int    `json:"expires_in"`
+		TokenType   string `json:"token_type"`
+	}
+	if err := json.Unmarshal(raw, &t); err != nil {
+		return fmt.Errorf("decode token: %w", err)
+	}
+	if t.AccessToken == "" {
+		return fmt.Errorf("token response had no access_token")
+	}
+	c.token = t.AccessToken // never printed
+	fmt.Printf("[token] ok type=%s expires_in=%ds\n", t.TokenType, t.ExpiresIn)
+	return nil
+}
