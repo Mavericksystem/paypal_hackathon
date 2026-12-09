@@ -107,3 +107,21 @@ func (c *client) do(ctx context.Context, method, path string, body any, requestI
 	}
 	return &result{status: resp.StatusCode, header: resp.Header, raw: raw}, nil
 }
+
+func show(label string, r *result) {
+	fmt.Printf("\n===== %s =====\nHTTP %d  PayPal-Debug-Id=%s\n",
+		label, r.status, r.header.Get("PayPal-Debug-Id"))
+	var buf bytes.Buffer
+	if err := json.Indent(&buf, r.raw, "", "  "); err != nil {
+		fmt.Println(string(r.raw))
+		return
+	}
+	fmt.Println(buf.String())
+}
+
+func mustOK(label string, r *result) error {
+	if !r.ok() {
+		return fmt.Errorf("%s failed: HTTP %d: %s", label, r.status, r.raw)
+	}
+	return nil
+}
