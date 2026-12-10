@@ -8,9 +8,11 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"net"
 	"net/http"
 	"net/url"
 	"strings"
+	"time"
 )
 
 const defaultBase = "https://api-m.sandbox.paypal.com"
@@ -126,7 +128,6 @@ func mustOK(label string, r *result) error {
 	return nil
 }
 
-
 func startReturnServer() (base string, got <-chan url.Values, stop func(), err error) {
 	ln, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {
@@ -142,5 +143,24 @@ func startReturnServer() (base string, got <-chan url.Values, stop func(), err e
 	mux := http.NewServeMux()
 	mux.HandleFunc("/return", func(w http.ResponseWriter, r *http.Request) {
 		send(r.URL.Query())
-		fmt.Fprintln(w
-		})
+		fmt.Fprintln(w, "Approved. You can close this tab.")
+	})
+	mux.HandleFunc("/cancel", func(w http.ResponseWriter, r *http.Request) {
+		send(url.Values{"cancelled": {"1"}})
+		fmt.Fprintln(w, "Cancelled.")
+	})
+	srv := &http.Server{Handler: mux, ReadHeaderTimeout: 10 * time.Second}
+	go func() { _ = srv.Serve(ln) }()
+	stop = func() {
+		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+		defer cancel()
+		_ = srv.Shutdown(ctx)
+	}
+	return "http://" + ln.Addr().String(), ch, stop, nil
+}
+
+type link struct {
+	Href   string `json:"href"`
+	Rel    string `json:"rel"`
+	Method string `json:"method"`
+}
