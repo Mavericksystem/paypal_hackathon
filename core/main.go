@@ -164,3 +164,22 @@ type link struct {
 	Rel    string `json:"rel"`
 	Method string `json:"method"`
 }
+
+type orderResp struct {
+	ID     string `json:"id"`
+	Status string `json:"status"`
+	Links  []link `json:"links"`
+}
+
+type authorizeResp struct {
+	ID            string `json:"id"`
+	Status        string `json:"status"`
+	PurchaseUnits []struct {
+		Payments struct {
+			Authorizations []struct {
+				ID     string `json:"id"`
+				Status string `json:"status"`
+			} `json:"authorizations"`
+		} `json:"payments"`
+	} `json:"purchase_units"`
+}
