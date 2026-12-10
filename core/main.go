@@ -125,3 +125,22 @@ func mustOK(label string, r *result) error {
 	}
 	return nil
 }
+
+
+func startReturnServer() (base string, got <-chan url.Values, stop func(), err error) {
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		return "", nil, nil, fmt.Errorf("listen: %w", err)
+	}
+	ch := make(chan url.Values, 1)
+	send := func(v url.Values) {
+		select {
+		case ch <- v:
+		default:
+		}
+	}
+	mux := http.NewServeMux()
+	mux.HandleFunc("/return", func(w http.ResponseWriter, r *http.Request) {
+		send(r.URL.Query())
+		fmt.Fprintln(w
+		})
