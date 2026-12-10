@@ -183,3 +183,34 @@ type authorizeResp struct {
 		} `json:"payments"`
 	} `json:"purchase_units"`
 }
+
+type captureResp struct {
+	ID     string `json:"id"`
+	Status string `json:"status"`
+}
+
+type step struct {
+	name  string
+	path  string
+	body  func(amount string) any
+	reqID string
+}
+
+func extractID(name string, raw []byte) string {
+	switch name {
+	case "authorize":
+		var a authorizeResp
+		if json.Unmarshal(raw, &a) == nil && len(a.PurchaseUnits) > 0 &&
+			len(a.PurchaseUnits[0].Payments.Authorizations) > 0 {
+			return a.PurchaseUnits[0].Payments.Authorizations[0].ID
+		}
+	default: // create, capture: top-level id
+		var o struct {
+			ID string `json:"id"`
+		}
+		if json.Unmarshal(raw, &o) == nil {
+			return o.ID
+		}
+	}
+	return ""
+}
