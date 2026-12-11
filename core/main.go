@@ -215,7 +215,17 @@ func extractID(name string, raw []byte) string {
 	return ""
 }
 
-func main() {
+func run() error {
+	amount := flag.String("amount", "10.00", "order amount")
+	currency := flag.String("currency", "USD", "currency code")
+	replay := flag.String("replay", "capture", "which call to replay with the same PayPal-Request-Id: create|authorize|capture|none")
+	mutate := flag.Bool("mutate", false, "replay with a DIFFERENT amount but the same request id (tests conflict behaviour)")
+	manual := flag.Bool("manual", false, "don't run a local redirect listener; use example.com URLs and press Enter after approving")
+	wait := flag.Duration("wait", 10*time.Minute, "how long to wait for buyer approval")
+	flag.Parse()
 
-
-	
+	switch *replay {
+	case "create", "authorize", "capture", "none":
+	default:
+		return fmt.Errorf("invalid -replay %q", *replay)
+	}
