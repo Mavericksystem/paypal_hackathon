@@ -229,3 +229,24 @@ func run() error {
 	default:
 		return fmt.Errorf("invalid -replay %q", *replay)
 	}
+
+	id, secret := os.Getenv("PAYPAL_CLIENT_ID"), os.Getenv("PAYPAL_CLIENT_SECRET")
+	if id == "" || secret == "" {
+		return fmt.Errorf("set PAYPAL_CLIENT_ID and PAYPAL_CLIENT_SECRET (sandbox REST app creditals)")
+	}
+	base := os.Getenv("PAYPAL_BASE_URL")
+	if base == "" {
+		base = defaultBase
+	}
+	if !strings.Contains(base, "sandbox") {
+		return fmt.Errorf("refusing non-sandbox base URL %q", base)
+	}
+
+	ctx, cancel := context.WithTimeout(context.Background(), *wait+5*time.Minute)
+	defer cancel()
+	c := &client{base: base, id: id, secret: secret, hc: &http.Client{Timeout: 30 * time.Second}}
+
+	// 1. token
+	if err := c.fetchToken(ctx); err != nil {
+		return err
+	}
