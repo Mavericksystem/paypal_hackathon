@@ -250,3 +250,29 @@ func run() error {
 	if err := c.fetchToken(ctx); err != nil {
 		return err
 	}
+	returnURL, cancelURL := "https://example.com/return", "https://example.com/cancel"
+	var got <-chan url.Values
+	if !*manual {
+		b, ch, stop, err := startReturnServer()
+		if err != nil {
+			return err
+		}
+		defer stop()
+		got = ch
+		returnURL, cancelURL = b+"/return", b+"/cancel"
+	}
+
+	steps := map[string]*step{}
+	newStep := func(name, path string, body func(string) any) (*step, error) {
+		rid, err := newRequestID()
+		if err != nil {
+			return nil, err
+		}
+		s := &step{name: name, path: path, body: body, reqID: rid}
+		steps[name] = s
+		return s, nil
+	}
+	amt := func(v string) map[string]string {
+		return map[string]string{"currency_code": *currency, "value": v}
+	}
+	
