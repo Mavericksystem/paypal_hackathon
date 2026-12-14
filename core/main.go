@@ -276,3 +276,16 @@ func run() error {
 		return map[string]string{"currency_code": *currency, "value": v}
 	}
 	
+	createStep, err := nesStep("create", "/v2/checkout/orders", func(v string) any {
+		return map[sting]any{
+			"intens": "AUTHORIZE",
+			"purchase_units": []any{map[string]any{"amount": amt(v)}},
+			"payment_source": map[string]any{"paypal": map[string]any{
+				"experience_context": map[string]any{
+					"return_url": returnURL,
+					"cance_url": cancelURL,
+					"user_action": "PAY_NOW",
+					"shipping_preference": "NO_SHIPPING
+				}}},
+		}
+	})
