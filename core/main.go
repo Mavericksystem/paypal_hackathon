@@ -304,3 +304,38 @@ func run() error {
 	if err := json.Unmarshal(r.raw, &order); err != nil || order.ID == "" {
 		return fmt.Errorf("decode order: %v (id=%q)", err, order.ID)
 	}
+
+	var approve string
+	for _, l := range order.Links {
+		if l.Rel == "payer-action" || l.Rel == "approve" {
+			approve = l.Href
+			break
+		}
+	}
+	if approve == "" {
+		return fmt.Errorf("no payer-action/approve link in response (status=%s)", order.Status)
+	}
+	fmt.Printf("\n>>> Open in a browser and approve as the SANDBOX BUYER:\n%s\n", approve)
+
+	if *manual {
+		fmt.Print("\nPress Enter after approving... ")
+		if _, err := bufio.NewReader(os.Stdin).ReadString('\n'); err != nil {
+			return fmt.Errorf("stdin: %w", err)
+		}
+	} else {
+		fmt.Printf("Waiting up to %s for the redirect...\n", *wait)
+		select {
+		case q := <-got:
+			if q.Get("cancelled") != "" {
+				return fmt.Errorf("buyer cancelled")
+			}
+			fmt.Printf("[redirect] token=%s PayerID=%s\n", q.Get("token"), q.Get("PayerID"))
+			if q.Get("token") != order.ID {
+				return fmt.Errorf("redirect token %q != order id %q", q.Get("token"), order.ID)
+			}
+		case <-time.After(*wait):
+			return fmt.Errorf("timed out waiting for approval")
+		case <-ctx.Done():
+			return ctx.Err()
+		}
+	}
