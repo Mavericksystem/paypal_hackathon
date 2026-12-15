@@ -289,3 +289,18 @@ func run() error {
 				}}},
 		}
 	})
+	if err != nil {
+		return err
+	}
+	r, err := c.do(ctx, http.MethodPost, createStep.path, createStep.body(*amount), createStep.reqID)
+	if err != nil {
+		return err
+	}
+	show("CREATE ORDER (request-id "+createStep.reqID+")", r)
+	if err := mustOK("create order", r); err != nil {
+		return err
+	}
+	var order orderResp
+	if err := json.Unmarshal(r.raw, &order); err != nil || order.ID == "" {
+		return fmt.Errorf("decode order: %v (id=%q)", err, order.ID)
+	}
