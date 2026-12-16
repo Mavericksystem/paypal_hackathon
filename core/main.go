@@ -339,3 +339,21 @@ func run() error {
 			return ctx.Err()
 		}
 	}
+
+	authStep, err := newStep("authorize", "/v2/checkout/orders/"+url.PathEscape(order.ID)+"/authorize",
+		func(string) any { return nil })
+	if err != nil {
+		return err
+	}
+	r, err = c.do(ctx, http.MethodPost, authStep.path, nil, authStep.reqID)
+	if err != nil {
+		return err
+	}
+	show("AUTHORIZE ORDER (request-id "+authStep.reqID+")", r)
+	if err := mustOK("authorize order", r); err != nil {
+		return err
+	}
+	authID := extractID("authorize", r.raw)
+	if authID == "" {
+		return fmt.Errorf("no authorization id in authorize response")
+	}
