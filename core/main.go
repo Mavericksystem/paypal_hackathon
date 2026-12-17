@@ -357,3 +357,23 @@ func run() error {
 	if authID == "" {
 		return fmt.Errorf("no authorization id in authorize response")
 	}
+
+	capStep, err := newStep("capture", "/v2/payments/authorizations/"+url.PathEscape(authID)+"/capture",
+		func(v string) any {
+			return map[string]any{"amount": amt(v), "final_capture": true}
+		})
+	if err != nil {
+		return err
+	}
+	r, err = c.do(ctx, http.MethodPost, capStep.path, capStep.body(*amount), capStep.reqID)
+	if err != nil {
+		return err
+	}
+	show("CAPTURE (request-id "+capStep.reqID+")", r)
+	if err := mustOK("capture", r); err != nil {
+		return err
+	}
+	var cap captureResp
+	_ = json.Unmarshal(r.raw, &cap)
+	firstIDs := map[string]string{"create": order.ID, "authorize": authID, "capture": cap.ID}
+	firstStatus := map[string]int{"create": 0, "authorize": 0, "capture": r.status}
