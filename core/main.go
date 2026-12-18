@@ -377,3 +377,19 @@ func run() error {
 	_ = json.Unmarshal(r.raw, &cap)
 	firstIDs := map[string]string{"create": order.ID, "authorize": authID, "capture": cap.ID}
 	firstStatus := map[string]int{"create": 0, "authorize": 0, "capture": r.status}
+
+
+	if *replay != "none" {
+	s := steps[*replay]
+	v := *amount
+	if *mutate {
+	if *amount == "1.00" {
+		v = "2.00"
+		}
+	}
+	rr, err := c.do(ctx, http.MethodPost, s.path, s.body(v), s.reqID)
+	if err != nil {
+		return err
+	}
+	show(fmt.Sprintf("REPLY %s (same request-id %s, amount=%s)", s.name, s.reqID, v), rr)
+	replayID := extractID(s.name, rr.raw)
