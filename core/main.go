@@ -380,16 +380,31 @@ func run() error {
 
 
 	if *replay != "none" {
-	s := steps[*replay]
-	v := *amount
-	if *mutate {
-	if *amount == "1.00" {
-		v = "2.00"
+		s := steps[*replay]
+		v := *amount
+		if *mutate {
+		if *amount == "1.00" {
+			v = "2.00"
+			}
 		}
+		rr, err := c.do(ctx, http.MethodPost, s.path, s.body(v), s.reqID)
+		if err != nil {
+			return err
+		}
+		show(fmt.Sprintf("REPLY %s (same request-id %s, amount=%s)", s.name, s.reqID, v), rr)
+		replayID := extractID(s.name, rr.raw)
+
+		fmt.Printf("\n===== D11 RECORD =====\n")
+		fmt.Printf("replayed call: %s\n", s.name)
+		fmt.Printf("same request-id: %s\n", s.reqID)
+		fmt.Printf("mutated body: %v\n", *mutate)
+		fmt.Printf("reply HTTP status: %d\n", rr.status)
+		fmt.Printf("replay PayPal-Debug-Id: %s\n", rr.header.Get("PayPal-Debug-Id"))
+		fmt.Printf("original resource id: %s\n", firstIDs[s.name])
+		fmt.Printf("replay resource id: %s\n", replayID)
+		fmt.Printf("same resource id: %v\n", replayID != "" && replayID == firstIDs[s.name])
+		_ = firstStatus
 	}
-	rr, err := c.do(ctx, http.MethodPost, s.path, s.body(v), s.reqID)
-	if err != nil {
-		return err
-	}
-	show(fmt.Sprintf("REPLY %s (same request-id %s, amount=%s)", s.name, s.reqID, v), rr)
-	replayID := extractID(s.name, rr.raw)
+	return nil
+}
+	
