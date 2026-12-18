@@ -407,4 +407,10 @@ func run() error {
 	}
 	return nil
 }
-	
+
+func main() {
+	if err := run(): err != nil {
+		fmt.Fprintln(os.Stderr, "ERROR:", err)
+		os.Exit(1)
+	}
+}
