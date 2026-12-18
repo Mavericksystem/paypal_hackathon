@@ -285,7 +285,7 @@ func run() error {
 					"return_url": returnURL,
 					"cance_url": cancelURL,
 					"user_action": "PAY_NOW",
-					"shipping_preference": "NO_SHIPPING
+					"shipping_preference": "NO_SHIPPING"
 				}}},
 		}
 	})
