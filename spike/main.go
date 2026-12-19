@@ -1,16 +1,19 @@
 package main
 
 import (
+	"bufio"
 	"bytes"
 	"context"
 	"crypto/rand"
 	"encoding/hex"
 	"encoding/json"
+	"flag"
 	"fmt"
 	"io"
 	"net"
 	"net/http"
 	"net/url"
+	"os"
 	"strings"
 	"time"
 )
@@ -275,17 +278,17 @@ func run() error {
 	amt := func(v string) map[string]string {
 		return map[string]string{"currency_code": *currency, "value": v}
 	}
-	
-	createStep, err := nesStep("create", "/v2/checkout/orders", func(v string) any {
-		return map[sting]any{
-			"intens": "AUTHORIZE",
+
+	createStep, err := newStep("create", "/v2/checkout/orders", func(v string) any {
+		return map[string]any{
+			"intent": "AUTHORIZE",
 			"purchase_units": []any{map[string]any{"amount": amt(v)}},
 			"payment_source": map[string]any{"paypal": map[string]any{
 				"experience_context": map[string]any{
 					"return_url": returnURL,
-					"cance_url": cancelURL,
+					"cancel_url": cancelURL,
 					"user_action": "PAY_NOW",
-					"shipping_preference": "NO_SHIPPING"
+					"shipping_preference": "NO_SHIPPING",
 				}}},
 		}
 	})
@@ -409,7 +412,7 @@ func run() error {
 }
 
 func main() {
-	if err := run(): err != nil {
+	if err := run(); err != nil {
 		fmt.Fprintln(os.Stderr, "ERROR:", err)
 		os.Exit(1)
 	}
