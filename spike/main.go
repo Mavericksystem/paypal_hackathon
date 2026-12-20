@@ -281,13 +281,13 @@ func run() error {
 
 	createStep, err := newStep("create", "/v2/checkout/orders", func(v string) any {
 		return map[string]any{
-			"intent": "AUTHORIZE",
+			"intent":         "AUTHORIZE",
 			"purchase_units": []any{map[string]any{"amount": amt(v)}},
 			"payment_source": map[string]any{"paypal": map[string]any{
 				"experience_context": map[string]any{
-					"return_url": returnURL,
-					"cancel_url": cancelURL,
-					"user_action": "PAY_NOW",
+					"return_url":          returnURL,
+					"cancel_url":          cancelURL,
+					"user_action":         "PAY_NOW",
 					"shipping_preference": "NO_SHIPPING",
 				}}},
 		}
@@ -381,13 +381,13 @@ func run() error {
 	firstIDs := map[string]string{"create": order.ID, "authorize": authID, "capture": cap.ID}
 	firstStatus := map[string]int{"create": 0, "authorize": 0, "capture": r.status}
 
-
 	if *replay != "none" {
 		s := steps[*replay]
 		v := *amount
 		if *mutate {
-		if *amount == "1.00" {
-			v = "2.00"
+			v = "1.00"
+			if *amount == "1.00" {
+				v = "2.00"
 			}
 		}
 		rr, err := c.do(ctx, http.MethodPost, s.path, s.body(v), s.reqID)
