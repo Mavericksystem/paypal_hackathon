@@ -20,3 +20,12 @@ type result struct {
 	header http.Header
 	raw    []byte
 }
+
+func (r *result) ok() bool { return r.status >= 200 && r.status < 300 }
+
+type httpError struct {
+	op      string
+	status  int
+	debugID string
+	body    string
+}
