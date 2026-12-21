@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"strings"
 )
 
 const defaultBase = "https://api-m.sandbox.paypal.com"
@@ -44,8 +45,16 @@ func newRequestID() (string, error) {
 	}
 	return "spike2-" + hex.EncodeToString(b), nil
 }
+
 func (c *client) addSensitive(v string) {
 	if len(v) >= 6 {
 		c.sensitive = append(c.sensitive, v)
 	}
+}
+
+func (c *client) redact(s string) string {
+	for _, v := range c.sensitive {
+		s = strings.ReplaceAll(s, v, "<vault-id-redacted>")
+	}
+	return s
 }
