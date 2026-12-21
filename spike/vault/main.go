@@ -44,3 +44,8 @@ func newRequestID() (string, error) {
 	}
 	return "spike2-" + hex.EncodeToString(b), nil
 }
+func (c *client) addSensitive(v string) {
+	if len(v) >= 6 {
+		c.sensitive = append(c.sensitive, v)
+	}
+}
