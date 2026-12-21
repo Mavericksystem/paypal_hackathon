@@ -1,7 +1,10 @@
 package main
 
 import (
+	"crypto/rand"
+	"encoding/hex"
 	"errors"
+	"fmt"
 	"net/http"
 )
 
@@ -28,4 +31,16 @@ type httpError struct {
 	status  int
 	debugID string
 	body    string
+}
+
+func (e *httpError) Error() string {
+	return fmt.Sprintf("%s: HTTP %d (PayPal-Debug-Id=%s): %s", e.op, e.status, e.debugID, e.body)
+}
+
+func newRequestID() (string, error) {
+	b := make([]byte, 16)
+	if _, err := rand.Read(b); err != nil {
+		return "", fmt.Errorf("generate request id: %w", err)
+	}
+	return "spike2-" + hex.EncodeToString(b), nil
 }
