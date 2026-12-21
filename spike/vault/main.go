@@ -58,3 +58,7 @@ func (c *client) redact(s string) string {
 	}
 	return s
 }
+
+func (c *client) httpErr(op string, r *result) error {
+	return &httpError{op: op, status: r.status, debugID: r.header.Get("PayPal-Debug-Id"), body: c.redact(string(r.raw))}
+}
