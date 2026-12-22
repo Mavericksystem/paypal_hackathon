@@ -88,3 +88,9 @@ func (c *client) fetchToken(ctx context.Context) error {
 		AccessToken string `json:"access_token"`
 		ExpiresIn   int    `json:"expires_in"`
 	}
+	if err := json.Unmarshal(raw, &t); err != nil {
+		return fmt.Errorf("decode token: %w", err)
+	}
+	if t.AccessToken == "" {
+		return fmt.Errorf("token response had no access_token")
+	}
