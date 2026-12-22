@@ -1,11 +1,15 @@
 package main
 
 import (
+	"context"
 	"crypto/rand"
 	"encoding/hex"
+	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"net/http"
+	"net/url"
 	"strings"
 )
 
@@ -94,3 +98,7 @@ func (c *client) fetchToken(ctx context.Context) error {
 	if t.AccessToken == "" {
 		return fmt.Errorf("token response had no access_token")
 	}
+	c.token = t.AccessToken // never printed
+	fmt.Printf("[token] ok expires_in=%ds\n", t.ExpiresIn)
+	return nil
+}
