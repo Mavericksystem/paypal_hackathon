@@ -102,3 +102,13 @@ func (c *client) fetchToken(ctx context.Context) error {
 	fmt.Printf("[token] ok expires_in=%ds\n", t.ExpiresIn)
 	return nil
 }
+
+func (c *client) doURL(ctx context.Context, method, fullURL string, body any, requestID string) (*result, error) {
+	var rdr io.Reader
+	if body != nil {
+		b, err := json.Marshal(body)
+		if err != nil {
+			return nil, fmt.Errorf("marshal body: %w", err)
+		}
+		rdr = bytes.NewReader(b)
+	}
