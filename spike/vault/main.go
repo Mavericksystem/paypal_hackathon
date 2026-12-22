@@ -81,3 +81,10 @@ func (c *client) fetchToken(ctx context.Context) error {
 	if err != nil {
 		return fmt.Errorf("read token response: %w", err)
 	}
+	if resp.StatusCode != http.StatusOK {
+		return fmt.Errorf("token: HTTP %d: %s (debug-id=%s)", resp.StatusCode, raw, resp.Header.Get("PayPal-Debug-Id"))
+	}
+	var t struct {
+		AccessToken string `json:"access_token"`
+		ExpiresIn   int    `json:"expires_in"`
+	}
