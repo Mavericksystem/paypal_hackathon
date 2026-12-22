@@ -112,3 +112,11 @@ func (c *client) doURL(ctx context.Context, method, fullURL string, body any, re
 		}
 		rdr = bytes.NewReader(b)
 	}
+	req, err := http.NewRequestWithContext(ctx, method, fullURL, rdr)
+	if err != nil {
+		return nil, fmt.Errorf("build request: %s", c.redact(err.Error()))
+	}
+	req.Header.Set("Authorization", "Bearer "+c.token)
+	req.Header.Set("Accept", "application/json")
+	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("Prefer", "return=representation")
