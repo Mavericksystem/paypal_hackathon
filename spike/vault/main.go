@@ -62,3 +62,14 @@ func (c *client) redact(s string) string {
 func (c *client) httpErr(op string, r *result) error {
 	return &httpError{op: op, status: r.status, debugID: r.header.Get("PayPal-Debug-Id"), body: c.redact(string(r.raw))}
 }
+
+func (c *client) fetchToken(ctx context.Context) error {
+	form := url.Values{"grant_type": {"client_credentials"}}
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, c.base+"/v1/oauth2/token", strings.NewReader(form.Encode()))
+	if err != nil {
+		return err
+	}
+	req.SetBasicAuth(c.id, c.secret)
+	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	req.Header.Set("Accept", "application/json")
+	resp, err := c.hc.Do(req)
