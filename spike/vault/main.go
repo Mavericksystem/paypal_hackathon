@@ -120,3 +120,10 @@ func (c *client) doURL(ctx context.Context, method, fullURL string, body any, re
 	req.Header.Set("Accept", "application/json")
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("Prefer", "return=representation")
+	if requestID != "" {
+		req.Header.Set("PayPal-Request-Id", requestID)
+	}
+	resp, err := c.hc.Do(req)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %s", method, c.redact(err.Error()))
+	}
