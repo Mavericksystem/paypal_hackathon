@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"context"
 	"crypto/rand"
 	"encoding/hex"
@@ -127,3 +128,10 @@ func (c *client) doURL(ctx context.Context, method, fullURL string, body any, re
 	if err != nil {
 		return nil, fmt.Errorf("%s: %s", method, c.redact(err.Error()))
 	}
+	defer resp.Body.Close()
+	raw, err := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
+	if err != nil {
+		return nil, fmt.Errorf("read response: %s", c.redact(err.Error()))
+	}
+	return &result{status: resp.StatusCode, header: resp.Header, raw: raw}, nil
+}
