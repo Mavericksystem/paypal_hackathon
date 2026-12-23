@@ -164,3 +164,15 @@ type amountT struct {
 	CurrencyCode string `json:"currency_code"`
 	Value        string `json:"value"`
 }
+
+type orderResp struct {
+	ID            string `json:"id"`
+	Status        string `json:"status"`
+	Links         []link `json:"links"`
+	PaymentSource struct {
+		Paypal struct {
+			Attributes struct {
+				Vault struct {
+					ID     string `json:"id"`
+					Status string `json:"status"`
+					Links  []link `json:"links"`
