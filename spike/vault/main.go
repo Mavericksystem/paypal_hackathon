@@ -176,3 +176,19 @@ type orderResp struct {
 					ID     string `json:"id"`
 					Status string `json:"status"`
 					Links  []link `json:"links"`
+				} `json:"vault"`
+			} `json:"attributes"`
+		} `json:"paypal"`
+	} `json:"payment_source"`
+	PurchaseUnits []struct {
+		Payee struct {
+			MerchantID string `json:"merchant_id"`
+		} `json:"payee"`
+		Payments struct {
+			Authorizations []struct {
+				ID     string `json:"id"`
+				Status string `json:"status"`
+			} `json:"authorizations"`
+		} `json:"payments"`
+	} `json:"purchase_units"`
+}
