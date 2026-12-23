@@ -146,3 +146,10 @@ func (c *client) show(label string, r *result) {
 		fmt.Println("(empty body)")
 		return
 	}
+	text := string(r.raw)
+	var buf bytes.Buffer
+	if err := json.Indent(&buf, r.raw, "", "  "); err == nil {
+		text = buf.String()
+	}
+	fmt.Println(c.redact(text))
+}
