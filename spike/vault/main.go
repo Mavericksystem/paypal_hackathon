@@ -135,3 +135,14 @@ func (c *client) doURL(ctx context.Context, method, fullURL string, body any, re
 	}
 	return &result{status: resp.StatusCode, header: resp.Header, raw: raw}, nil
 }
+
+func (c *client) do(ctx context.Context, method, path string, body any, requestID string) (*result, error) {
+	return c.doURL(ctx, method, c.base+path, body, requestID)
+}
+
+func (c *client) show(label string, r *result) {
+	fmt.Printf("\n===== %s =====\nHTTP %d  PayPal-Debug-Id=%s\n", label, r.status, r.header.Get("PayPal-Debug-Id"))
+	if len(r.raw) == 0 {
+		fmt.Println("(empty body)")
+		return
+	}
