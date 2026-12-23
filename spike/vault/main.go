@@ -153,3 +153,9 @@ func (c *client) show(label string, r *result) {
 	}
 	fmt.Println(c.redact(text))
 }
+
+type link struct {
+	Href   string `json:"href"`
+	Rel    string `json:"rel"`
+	Method string `json:"method"`
+}
