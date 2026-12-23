@@ -159,3 +159,8 @@ type link struct {
 	Rel    string `json:"rel"`
 	Method string `json:"method"`
 }
+
+type amountT struct {
+	CurrencyCode string `json:"currency_code"`
+	Value        string `json:"value"`
+}
