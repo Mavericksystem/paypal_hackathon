@@ -9,9 +9,11 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"net"
 	"net/http"
 	"net/url"
 	"strings"
+	"time"
 )
 
 const defaultBase = "https://api-m.sandbox.paypal.com"
@@ -257,3 +259,12 @@ func startReturnServer() (base string, got <-chan url.Values, stop func(), err e
 		send(url.Values{"cancelled": {"1"}})
 		fmt.Fprintln(w, "Cancelled.")
 	})
+	srv := &http.Server{Handler: mux, ReadHeaderTimeout: 10 * time.Second}
+	go func() { _ = srv.Serve(ln) }()
+	stop = func() {
+		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+		defer cancel()
+		_ = srv.Shutdown(ctx)
+	}
+	return "http://" + ln.Addr().String(), ch, stop, nil
+}
