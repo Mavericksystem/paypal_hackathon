@@ -229,3 +229,9 @@ func checkLink(raw string) error {
 	if u.Scheme != "https" {
 		return fmt.Errorf("refusing non https link")
 	}
+	switch u.Host {
+	case "api.sandbox.paypal.com", "api-m.sandbox.paypal.com":
+		return nil
+	}
+	return fmt.Errorf("refusing link host %q", u.Host)
+}
