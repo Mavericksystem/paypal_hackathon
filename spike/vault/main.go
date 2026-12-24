@@ -220,3 +220,12 @@ func parseOrder(r *result) (orderResp, error) {
 	}
 	return o, nil
 }
+
+func checkLink(raw string) error {
+	u, err := url.Parse(raw)
+	if err != nil {
+		return fmt.Errorf("parse link: %w", err)
+	}
+	if u.Scheme != "https" {
+		return fmt.Errorf("refusing non https link")
+	}
