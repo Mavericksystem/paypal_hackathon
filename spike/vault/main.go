@@ -206,3 +206,9 @@ func (o orderResp) payee() string {
 	}
 	return ""
 }
+
+type captureResp struct {
+	ID     string  `json:"id"`
+	Status string  `json:"status"`
+	Amount amountT `json:"amount"`
+}
