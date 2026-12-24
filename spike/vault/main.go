@@ -248,3 +248,12 @@ func startReturnServer() (base string, got <-chan url.Values, stop func(), err e
 		default:
 		}
 	}
+	mux := http.NewServeMux()
+	mux.HandleFunc("/return", func(w http.ResponseWriter, r *http.Request) {
+		send(r.URL.Query())
+		fmt.Fprintln(w, "Approved. You can close this tab.")
+	})
+	mux.HandleFunc("/cancel", func(w http.ResponseWriter, r *http.Request) {
+		send(url.Values{"cancelled": {"1"}})
+		fmt.Fprintln(w, "Cancelled.")
+	})
