@@ -192,3 +192,10 @@ type orderResp struct {
 		} `json:"payments"`
 	} `json:"purchase_units"`
 }
+
+func (o orderResp) authID() string {
+	if len(o.PurchaseUnits) > 0 && len(o.PurchaseUnits[0].Payments.Authorizations) > 0 {
+		return o.PurchaseUnits[0].Payments.Authorizations[0].ID
+	}
+	return ""
+}
