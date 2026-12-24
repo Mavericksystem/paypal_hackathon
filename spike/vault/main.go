@@ -212,3 +212,11 @@ type captureResp struct {
 	Status string  `json:"status"`
 	Amount amountT `json:"amount"`
 }
+
+func parseOrder(r *result) (orderResp, error) {
+	var o orderResp
+	if err := json.Unmarshal(r.raw, &o); err != nil {
+		return o, fmt.Errorf("decode response: %w", err)
+	}
+	return o, nil
+}
