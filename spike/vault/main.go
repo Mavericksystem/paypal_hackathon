@@ -199,3 +199,10 @@ func (o orderResp) authID() string {
 	}
 	return ""
 }
+
+func (o orderResp) payee() string {
+	if len(o.PurchaseUnits) > 0 {
+		return o.PurchaseUnits[0].Payee.MerchantID
+	}
+	return ""
+}
