@@ -322,3 +322,14 @@ func (s *spike) vault(ctx context.Context, amount string, wait time.Duration) (v
 	if !r.ok() {
 		return vi, c.httpErr("create vault order", r)
 	}
+	o, err := parseOrder(r)
+	if err != nil {
+		return vi, err
+	}
+	approve := ""
+	for _, l := range o.Links {
+		if l.Rel == "payer-action" || l.Rel == "approve" {
+			approve = l.Href
+			break
+		}
+	}
