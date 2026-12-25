@@ -274,3 +274,7 @@ type spike struct {
 	currency   string
 	storedCred bool
 }
+
+func (s *spike) amt(v string) map[string]string {
+	return map[string]string{"currency_code": s.currency, "value": v}
+}
