@@ -292,3 +292,17 @@ func (s *spike) vault(ctx context.Context, amount string, wait time.Duration) (v
 		return vi, err
 	}
 	defer stop()
+
+	rid, err := newRequestID()
+	if err != nil {
+		return vi, err
+	}
+	body := map[string]any{
+		"intent":         "CAPTURE",
+		"purchase_units": []any{map[string]any{"amount": s.amt(amount)}},
+		"payment_source": map[string]any{"paypal": map[string]any{
+			"attributes": map[string]any{"vault": map[string]any{
+				"store_in_vault": "ON_SUCCESS",
+				"usage_type":     "MERCHANT",
+				"customer_type":  "CONSUMER",
+			}},
