@@ -306,3 +306,11 @@ func (s *spike) vault(ctx context.Context, amount string, wait time.Duration) (v
 				"usage_type":     "MERCHANT",
 				"customer_type":  "CONSUMER",
 			}},
+			"experience_context": map[string]any{
+				"return_url":          base + "/return",
+				"cancel_url":          base + "/cancel",
+				"user_action":         "PAY_NOW",
+				"shipping_preference": "NO_SHIPPING",
+			},
+		}},
+	}
