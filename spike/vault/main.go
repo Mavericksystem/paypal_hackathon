@@ -314,3 +314,11 @@ func (s *spike) vault(ctx context.Context, amount string, wait time.Duration) (v
 			},
 		}},
 	}
+	r, err := c.do(ctx, http.MethodPost, "/v2/checkout/orders", body, rid)
+	if err != nil {
+		return vi, err
+	}
+	c.show("VAULT 1: create CAPTURE order that saves the wallet (request-id "+rid+")", r)
+	if !r.ok() {
+		return vi, c.httpErr("create vault order", r)
+	}
