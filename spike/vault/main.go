@@ -282,3 +282,13 @@ func (s *spike) amt(v string) map[string]string {
 type vaultInfo struct {
 	id, status, deleteHref, payee string
 }
+
+func (s *spike) vault(ctx context.Context, amount string, wait time.Duration) (vaultInfo, error) {
+	var vi vaultInfo
+	c := s.c
+
+	base, got, stop, err := startReturnServer()
+	if err != nil {
+		return vi, err
+	}
+	defer stop()
