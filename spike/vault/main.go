@@ -268,3 +268,9 @@ func startReturnServer() (base string, got <-chan url.Values, stop func(), err e
 	}
 	return "http://" + ln.Addr().String(), ch, stop, nil
 }
+
+type spike struct {
+	c          *client
+	currency   string
+	storedCred bool
+}
