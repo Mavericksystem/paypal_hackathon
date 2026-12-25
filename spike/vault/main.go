@@ -278,3 +278,7 @@ type spike struct {
 func (s *spike) amt(v string) map[string]string {
 	return map[string]string{"currency_code": s.currency, "value": v}
 }
+
+type vaultInfo struct {
+	id, status, deleteHref, payee string
+}
