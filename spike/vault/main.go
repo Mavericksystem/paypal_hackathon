@@ -399,3 +399,12 @@ func (s *spike) charge(ctx context.Context, vaultID, amount string, doCapture bo
 	if s.storedCred {
 		src["stored_credential"] = map[string]any{"payment_initiator": "MERCHANT", "usage": "SUBSEQUENT"}
 	}
+	body := map[string]any{
+		"intent":         "AUTHORIZE",
+		"purchase_units": []any{map[string]any{"amount": s.amt(amount)}},
+		"payment_source": map[string]any{"paypal": src},
+	}
+	rid, err := newRequestID()
+	if err != nil {
+		return info, err
+	}
