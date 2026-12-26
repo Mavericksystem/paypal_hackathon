@@ -346,3 +346,9 @@ func (s *spike) vault(ctx context.Context, amount string, wait time.Duration) (v
 		if q.Get("token") != o.ID {
 			return vi, fmt.Errorf("redirect token %q != order id %q", q.Get("token"), o.ID)
 		}
+		fmt.Println("[redirect] buyer approved")
+	case <-time.After(wait):
+		return vi, fmt.Errorf("timed out waiting for approval")
+	case <-ctx.Done():
+		return vi, ctx.Err()
+	}
