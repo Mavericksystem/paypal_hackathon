@@ -361,3 +361,14 @@ func (s *spike) vault(ctx context.Context, amount string, wait time.Duration) (v
 	if err != nil {
 		return vi, err
 	}
+	co, perr := parseOrder(r)
+	if perr == nil {
+		c.addSensitive(co.PaymentSource.Paypal.Attributes.Vault.ID) // before anything is printed
+	}
+	c.show("VAULT 2: capture, which saves the wallet (request-id "+rid2+")", r)
+	if !r.ok() {
+		return vi, c.httpErr("capture vault order", r)
+	}
+	if perr != nil {
+		return vi, perr
+	}
