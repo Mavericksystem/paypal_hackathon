@@ -352,3 +352,12 @@ func (s *spike) vault(ctx context.Context, amount string, wait time.Duration) (v
 	case <-ctx.Done():
 		return vi, ctx.Err()
 	}
+
+	rid2, err := newRequestID()
+	if err != nil {
+		return vi, err
+	}
+	r, err = c.do(ctx, http.MethodPost, "/v2/checkout/orders/"+url.PathEscape(o.ID)+"/capture", nil, rid2)
+	if err != nil {
+		return vi, err
+	}
