@@ -333,3 +333,16 @@ func (s *spike) vault(ctx context.Context, amount string, wait time.Duration) (v
 			break
 		}
 	}
+	if o.ID == "" || approve == "" {
+		return vi, fmt.Errorf("vault order has no id or approval link (status=%s)", o.Status)
+	}
+	fmt.Printf("\n>>> Open in an incognito window and approve as the SANDBOX BUYER:\n%s\nWaiting up to %s for the redirect...\n", approve, wait)
+
+	select {
+	case q := <-got:
+		if q.Get("cancelled") != "" {
+			return vi, fmt.Errorf("buyer cancelled")
+		}
+		if q.Get("token") != o.ID {
+			return vi, fmt.Errorf("redirect token %q != order id %q", q.Get("token"), o.ID)
+		}
