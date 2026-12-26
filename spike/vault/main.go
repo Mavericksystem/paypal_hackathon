@@ -390,3 +390,12 @@ type chargeInfo struct {
 	orderID, authID, captureID, payee string
 	verified                          bool
 }
+
+func (s *spike) charge(ctx context.Context, vaultID, amount string, doCapture bool) (chargeInfo, error) {
+	var info chargeInfo
+	c := s.c
+
+	src := map[string]any{"vault_id": vaultID}
+	if s.storedCred {
+		src["stored_credential"] = map[string]any{"payment_initiator": "MERCHANT", "usage": "SUBSEQUENT"}
+	}
