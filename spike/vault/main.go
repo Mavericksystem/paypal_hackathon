@@ -385,3 +385,8 @@ func (s *spike) vault(ctx context.Context, amount string, wait time.Duration) (v
 	vi.id, vi.status, vi.payee = v.ID, v.Status, co.payee()
 	return vi, nil
 }
+
+type chargeInfo struct {
+	orderID, authID, captureID, payee string
+	verified                          bool
+}
