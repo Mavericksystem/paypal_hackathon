@@ -408,3 +408,15 @@ func (s *spike) charge(ctx context.Context, vaultID, amount string, doCapture bo
 	if err != nil {
 		return info, err
 	}
+	r, err := c.do(ctx, http.MethodPost, "/v2/checkout/orders", body, rid)
+	if err != nil {
+		return info, err
+	}
+	c.show(fmt.Sprintf("UNATTENDED create AUTHORIZE order with vault_id, amount=%s (request-id %s)", amount, rid), r)
+	if !r.ok() {
+		return info, c.httpErr("create order with vault_id", r)
+	}
+	o, err := parseOrder(r)
+	if err != nil {
+		return info, err
+	}
