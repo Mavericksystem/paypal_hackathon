@@ -372,3 +372,16 @@ func (s *spike) vault(ctx context.Context, amount string, wait time.Duration) (v
 	if perr != nil {
 		return vi, perr
 	}
+	v := co.PaymentSource.Paypal.Attributes.Vault
+	if v.ID == "" {
+		return vi, fmt.Errorf("no vault id in the capture response, check that Vault is enabled on the REST app")
+	}
+	for _, l := range v.Links {
+		if strings.EqualFold(l.Method, "DELETE") {
+			vi.deleteHref = l.Href
+			break
+		}
+	}
+	vi.id, vi.status, vi.payee = v.ID, v.Status, co.payee()
+	return vi, nil
+}
