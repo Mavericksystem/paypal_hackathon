@@ -570,3 +570,8 @@ func run() error {
 	if !strings.Contains(base, "sandbox") {
 		return fmt.Errorf("refusing non-sandbox base URL %q", base)
 	}
+
+	ctx, cancel := context.WithTimeout(context.Background(), *wait+5*time.Minute)
+	defer cancel()
+	c := &client{base: base, id: id, secret: secret, hc: &http.Client{Timeout: 30 * time.Second}}
+	s := &spike{c: c, currency: *currency, storedCred: *storedCred}
