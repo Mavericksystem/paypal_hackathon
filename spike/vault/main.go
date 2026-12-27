@@ -501,3 +501,17 @@ func (s *spike) void(ctx context.Context, authID string) error {
 	}
 	return nil
 }
+
+
+func (s *spike) revoke(ctx context.Context, href string) (int, error) {
+	if href == "" {
+		return 0, errors.New("PayPal returned no DELETE link for the vault token, not guessing an endpoint")
+	}
+	if err := checkLink(href); err != nil {
+		return 0, err
+	}
+	fmt.Printf("\n[revoke] DELETE %s\n", s.c.redact(href))
+	r, err := s.c.doURL(ctx, http.MethodDelete, href, nil, "")
+	if err != nil {
+		return 0, err
+	}
