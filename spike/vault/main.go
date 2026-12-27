@@ -485,3 +485,14 @@ func (s *spike) charge(ctx context.Context, vaultID, amount string, doCapture bo
 	}
 	return info, nil
 }
+
+
+func (s *spike) void(ctx context.Context, authID string) error {
+	rid, err := newRequestID()
+	if err != nil {
+		return err
+	}
+	r, err := s.c.do(ctx, http.MethodPost, "/v2/payments/authorizations/"+url.PathEscape(authID)+"/void", nil, rid)
+	if err != nil {
+		return err
+	}
