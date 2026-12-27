@@ -578,3 +578,13 @@ func run() error {
 
 	fmt.Println("NOTE: no payee is sent, so every payment goes to the API caller's own sandbox business account.")
 	fmt.Println("This proves the vault flow only, not third party seller payments.")
+
+
+	var checks []check
+	add := func(name string, pass bool, note string) { checks = append(checks, check{name, pass, note}) }
+	payees := map[string]string{}
+	defer func() { printRecord(checks, payees) }()
+
+	if err := c.fetchToken(ctx); err != nil {
+		return err
+	}
