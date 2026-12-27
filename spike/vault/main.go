@@ -439,3 +439,14 @@ func (s *spike) charge(ctx context.Context, vaultID, amount string, doCapture bo
 			if !ar.ok() {
 				return info, c.httpErr("authorize order", ar)
 			}
+			ao, err := parseOrder(ar)
+			if err != nil {
+				return info, err
+			}
+			info.authID = ao.authID()
+		default:
+			return info, fmt.Errorf("order status %q with no authorization", o.Status)
+		}
+		if info.authID == "" {
+			return info, fmt.Errorf("no authorization id after authorize")
+		}
