@@ -502,7 +502,6 @@ func (s *spike) void(ctx context.Context, authID string) error {
 	return nil
 }
 
-
 func (s *spike) revoke(ctx context.Context, href string) (int, error) {
 	if href == "" {
 		return 0, errors.New("PayPal returned no DELETE link for the vault token, not guessing an endpoint")
@@ -515,3 +514,9 @@ func (s *spike) revoke(ctx context.Context, href string) (int, error) {
 	if err != nil {
 		return 0, err
 	}
+	s.c.show("REVOKE vault token", r)
+	if !r.ok() {
+		return r.status, s.c.httpErr("revoke", r)
+	}
+	return r.status, nil
+}
