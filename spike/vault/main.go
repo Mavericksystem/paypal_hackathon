@@ -7,11 +7,13 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"flag"
 	"fmt"
 	"io"
 	"net"
 	"net/http"
 	"net/url"
+	"os"
 	"strings"
 	"time"
 )
@@ -546,7 +548,6 @@ func printRecord(checks []check, payees map[string]string) {
 	fmt.Println("This spike proves the vault flow only. It does NOT demonstrate third party seller payments.")
 }
 
-
 func run() error {
 	vaultAmount := flag.String("vault-amount", "1.00", "amount captured once to save the buyer's wallet")
 	amountA := flag.String("amount-a", "2.50", "first unattended charge")
@@ -578,7 +579,6 @@ func run() error {
 
 	fmt.Println("NOTE: no payee is sent, so every payment goes to the API caller's own sandbox business account.")
 	fmt.Println("This proves the vault flow only, not third party seller payments.")
-
 
 	var checks []check
 	add := func(name string, pass bool, note string) { checks = append(checks, check{name, pass, note}) }
@@ -634,7 +634,6 @@ func run() error {
 	}
 	add(n4, b.verified, "amount "+*amountB+" "+*currency+", capture "+b.captureID)
 
-
 	revokeTried = true
 	code, rerr := s.revoke(ctx, vi.deleteHref)
 	revNote := fmt.Sprintf("DELETE returned HTTP %d", code)
@@ -654,3 +653,12 @@ func run() error {
 			}
 		}
 	}
+	add(n5, rerr == nil && blocked, revNote)
+
+	for _, ch := range checks {
+		if !ch.pass {
+			return fmt.Errorf("one or more checks failed")
+		}
+	}
+	return nil
+}
