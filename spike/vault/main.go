@@ -647,3 +647,10 @@ func run() error {
 	if blocked {
 		revNote += "; payment after revoke was blocked: " + perr.Error()
 	} else {
+		revNote += "; payment after revoke was NOT blocked, authorization " + post.authID
+		if post.authID != "" {
+			if err := s.void(ctx, post.authID); err != nil {
+				revNote += " (void failed: " + err.Error() + ")"
+			}
+		}
+	}
