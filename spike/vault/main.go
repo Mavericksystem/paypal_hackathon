@@ -588,3 +588,11 @@ func run() error {
 	if err := c.fetchToken(ctx); err != nil {
 		return err
 	}
+
+	const (
+		n1 = "1. Buyer consents once and the wallet is vaulted"
+		n2 = "2. Order with vault_id and intent AUTHORIZE accepted, no payer action"
+		n3 = "3. Authorize then capture with no buyer interaction, amount verified by GET"
+		n4 = "4. A second unattended charge with a different amount works"
+		n5 = "5. After revoke through the returned DELETE link, a new payment with the old token fails"
+	)
