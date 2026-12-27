@@ -431,3 +431,11 @@ func (s *spike) charge(ctx context.Context, vaultID, amount string, doCapture bo
 			if err != nil {
 				return info, err
 			}
+			ar, err := c.do(ctx, http.MethodPost, "/v2/checkout/orders/"+url.PathEscape(o.ID)+"/authorize", nil, rid2)
+			if err != nil {
+				return info, err
+			}
+			c.show("UNATTENDED authorize (request-id "+rid2+")", ar)
+			if !ar.ok() {
+				return info, c.httpErr("authorize order", ar)
+			}
