@@ -483,3 +483,5 @@ func (s *spike) charge(ctx context.Context, vaultID, amount string, doCapture bo
 	if g.ok() && json.Unmarshal(g.raw, &v) == nil {
 		info.verified = v.Status == "COMPLETED" && v.Amount.Value == amount && v.Amount.CurrencyCode == s.currency
 	}
+	return info, nil
+}
