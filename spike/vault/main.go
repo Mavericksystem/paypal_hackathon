@@ -520,3 +520,9 @@ func (s *spike) revoke(ctx context.Context, href string) (int, error) {
 	}
 	return r.status, nil
 }
+
+type check struct {
+	name string
+	pass bool
+	note string
+}
