@@ -468,3 +468,8 @@ func (s *spike) charge(ctx context.Context, vaultID, amount string, doCapture bo
 	if !cr.ok() {
 		return info, c.httpErr("capture", cr)
 	}
+	var cap captureResp
+	if err := json.Unmarshal(cr.raw, &cap); err != nil || cap.ID == "" {
+		return info, fmt.Errorf("decode capture response: %v (id=%q)", err, cap.ID)
+	}
+	info.captureID = cap.ID
