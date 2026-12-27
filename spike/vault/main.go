@@ -473,3 +473,13 @@ func (s *spike) charge(ctx context.Context, vaultID, amount string, doCapture bo
 		return info, fmt.Errorf("decode capture response: %v (id=%q)", err, cap.ID)
 	}
 	info.captureID = cap.ID
+
+	g, err := c.do(ctx, http.MethodGet, "/v2/payments/captures/"+url.PathEscape(cap.ID), nil, "")
+	if err != nil {
+		return info, err
+	}
+	c.show("VERIFY capture by GET", g)
+	var v captureResp
+	if g.ok() && json.Unmarshal(g.raw, &v) == nil {
+		info.verified = v.Status == "COMPLETED" && v.Amount.Value == amount && v.Amount.CurrencyCode == s.currency
+	}
