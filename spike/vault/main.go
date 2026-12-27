@@ -486,7 +486,6 @@ func (s *spike) charge(ctx context.Context, vaultID, amount string, doCapture bo
 	return info, nil
 }
 
-
 func (s *spike) void(ctx context.Context, authID string) error {
 	rid, err := newRequestID()
 	if err != nil {
@@ -496,3 +495,9 @@ func (s *spike) void(ctx context.Context, authID string) error {
 	if err != nil {
 		return err
 	}
+	s.c.show("VOID leftover authorization", r)
+	if !r.ok() {
+		return s.c.httpErr("void", r)
+	}
+	return nil
+}
