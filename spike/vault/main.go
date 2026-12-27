@@ -420,3 +420,14 @@ func (s *spike) charge(ctx context.Context, vaultID, amount string, doCapture bo
 	if err != nil {
 		return info, err
 	}
+	info.orderID, info.payee, info.authID = o.ID, o.payee(), o.authID()
+
+	if info.authID == "" {
+		switch o.Status {
+		case "PAYER_ACTION_REQUIRED":
+			return info, errPayerAction
+		case "APPROVED":
+			rid2, err := newRequestID()
+			if err != nil {
+				return info, err
+			}
