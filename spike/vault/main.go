@@ -602,3 +602,11 @@ func run() error {
 		add(n1, false, err.Error())
 		return err
 	}
+	payees["vault order"] = vi.payee
+	add(n1, true, "vault status "+vi.status+", token kept in memory only and never printed")
+
+	revokeTried := false
+	defer func() { // leave no live token behind after an early exit
+		if revokeTried {
+			return
+		}
