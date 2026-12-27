@@ -563,3 +563,10 @@ func run() error {
 	if id == "" || secret == "" {
 		return fmt.Errorf("set PAYPAL_CLIENT_ID and PAYPAL_CLIENT_SECRET (sandbox REST app credentials)")
 	}
+	base := os.Getenv("PAYPAL_BASE_URL")
+	if base == "" {
+		base = defaultBase
+	}
+	if !strings.Contains(base, "sandbox") {
+		return fmt.Errorf("refusing non-sandbox base URL %q", base)
+	}
