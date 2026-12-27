@@ -641,3 +641,9 @@ func run() error {
 	if rerr != nil {
 		revNote = "revoke failed: " + rerr.Error()
 	}
+	post, perr := s.charge(ctx, vi.id, *amountA, false)
+	payees["after revoke"] = post.payee
+	blocked := perr != nil
+	if blocked {
+		revNote += "; payment after revoke was blocked: " + perr.Error()
+	} else {
