@@ -526,3 +526,13 @@ type check struct {
 	pass bool
 	note string
 }
+
+func printRecord(checks []check, payees map[string]string) {
+	fmt.Println("\n===== D12 SPIKE RECORD =====")
+	for _, ch := range checks {
+		st := "PASS"
+		if !ch.pass {
+			st = "FAIL"
+		}
+		fmt.Printf("[%s] %s\n       %s\n", st, ch.name, ch.note)
+	}
