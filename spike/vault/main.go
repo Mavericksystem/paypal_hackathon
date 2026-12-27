@@ -575,3 +575,6 @@ func run() error {
 	defer cancel()
 	c := &client{base: base, id: id, secret: secret, hc: &http.Client{Timeout: 30 * time.Second}}
 	s := &spike{c: c, currency: *currency, storedCred: *storedCred}
+
+	fmt.Println("NOTE: no payee is sent, so every payment goes to the API caller's own sandbox business account.")
+	fmt.Println("This proves the vault flow only, not third party seller payments.")
