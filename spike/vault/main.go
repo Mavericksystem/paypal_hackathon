@@ -536,3 +536,12 @@ func printRecord(checks []check, payees map[string]string) {
 		}
 		fmt.Printf("[%s] %s\n       %s\n", st, ch.name, ch.note)
 	}
+	fmt.Println("\nPayee merchant ids (no payee is sent, PayPal uses the API caller's own account):")
+	for _, k := range []string{"vault order", "unattended A", "unattended B", "after revoke"} {
+		if v, ok := payees[k]; ok && v != "" {
+			fmt.Printf("  %-14s %s\n", k, v)
+		}
+	}
+	fmt.Println("\nLIMIT: every payment went to the gateway's own sandbox business account.")
+	fmt.Println("This spike proves the vault flow only. It does NOT demonstrate third party seller payments.")
+}
