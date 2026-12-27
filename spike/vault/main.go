@@ -555,3 +555,11 @@ func run() error {
 	storedCred := flag.Bool("stored-credential", true, "send stored_credential (MERCHANT, SUBSEQUENT) on vault_id orders, set false if PayPal rejects it")
 	wait := flag.Duration("wait", 10*time.Minute, "how long to wait for buyer approval")
 	flag.Parse()
+	if *amountA == *amountB {
+		return fmt.Errorf("amount-a and amount-b must differ")
+	}
+
+	id, secret := os.Getenv("PAYPAL_CLIENT_ID"), os.Getenv("PAYPAL_CLIENT_SECRET")
+	if id == "" || secret == "" {
+		return fmt.Errorf("set PAYPAL_CLIENT_ID and PAYPAL_CLIENT_SECRET (sandbox REST app credentials)")
+	}
