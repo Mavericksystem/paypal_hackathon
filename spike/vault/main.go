@@ -610,3 +610,8 @@ func run() error {
 		if revokeTried {
 			return
 		}
+		cctx, cc := context.WithTimeout(context.Background(), 20*time.Second)
+		defer cc()
+		code, err := s.revoke(cctx, vi.deleteHref)
+		fmt.Printf("\n[cleanup] revoke after early exit: HTTP %d err=%v\n", code, err)
+	}()
