@@ -545,3 +545,13 @@ func printRecord(checks []check, payees map[string]string) {
 	fmt.Println("\nLIMIT: every payment went to the gateway's own sandbox business account.")
 	fmt.Println("This spike proves the vault flow only. It does NOT demonstrate third party seller payments.")
 }
+
+
+func run() error {
+	vaultAmount := flag.String("vault-amount", "1.00", "amount captured once to save the buyer's wallet")
+	amountA := flag.String("amount-a", "2.50", "first unattended charge")
+	amountB := flag.String("amount-b", "7.25", "second unattended charge, must differ from amount-a")
+	currency := flag.String("currency", "USD", "currency code")
+	storedCred := flag.Bool("stored-credential", true, "send stored_credential (MERCHANT, SUBSEQUENT) on vault_id orders, set false if PayPal rejects it")
+	wait := flag.Duration("wait", 10*time.Minute, "how long to wait for buyer approval")
+	flag.Parse()
