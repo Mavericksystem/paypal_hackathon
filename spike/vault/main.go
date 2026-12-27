@@ -450,3 +450,12 @@ func (s *spike) charge(ctx context.Context, vaultID, amount string, doCapture bo
 		if info.authID == "" {
 			return info, fmt.Errorf("no authorization id after authorize")
 		}
+	}
+	if !doCapture {
+		return info, nil
+	}
+
+	rid3, err := newRequestID()
+	if err != nil {
+		return info, err
+	}
