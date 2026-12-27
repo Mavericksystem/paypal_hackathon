@@ -459,3 +459,12 @@ func (s *spike) charge(ctx context.Context, vaultID, amount string, doCapture bo
 	if err != nil {
 		return info, err
 	}
+	cr, err := c.do(ctx, http.MethodPost, "/v2/payments/authorizations/"+url.PathEscape(info.authID)+"/capture",
+		map[string]any{"amount": s.amt(amount), "final_capture": true}, rid3)
+	if err != nil {
+		return info, err
+	}
+	c.show("UNATTENDED capture (request-id "+rid3+")", cr)
+	if !cr.ok() {
+		return info, c.httpErr("capture", cr)
+	}
