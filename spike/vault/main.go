@@ -596,3 +596,9 @@ func run() error {
 		n4 = "4. A second unattended charge with a different amount works"
 		n5 = "5. After revoke through the returned DELETE link, a new payment with the old token fails"
 	)
+
+	vi, err := s.vault(ctx, *vaultAmount, *wait)
+	if err != nil {
+		add(n1, false, err.Error())
+		return err
+	}
