@@ -615,3 +615,11 @@ func run() error {
 		code, err := s.revoke(cctx, vi.deleteHref)
 		fmt.Printf("\n[cleanup] revoke after early exit: HTTP %d err=%v\n", code, err)
 	}()
+
+	a, err := s.charge(ctx, vi.id, *amountA, true)
+	payees["unattended A"] = a.payee
+	if err != nil {
+		add(n2, a.authID != "", err.Error())
+		add(n3, false, err.Error())
+		return err
+	}
