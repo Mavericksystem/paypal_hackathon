@@ -623,3 +623,13 @@ func run() error {
 		add(n3, false, err.Error())
 		return err
 	}
+	add(n2, a.authID != "", "authorization "+a.authID)
+	add(n3, a.verified, "capture "+a.captureID+", amount "+*amountA+" "+*currency)
+
+	b, err := s.charge(ctx, vi.id, *amountB, true)
+	payees["unattended B"] = b.payee
+	if err != nil {
+		add(n4, false, err.Error())
+		return err
+	}
+	add(n4, b.verified, "amount "+*amountB+" "+*currency+", capture "+b.captureID)
