@@ -633,3 +633,11 @@ func run() error {
 		return err
 	}
 	add(n4, b.verified, "amount "+*amountB+" "+*currency+", capture "+b.captureID)
+
+
+	revokeTried = true
+	code, rerr := s.revoke(ctx, vi.deleteHref)
+	revNote := fmt.Sprintf("DELETE returned HTTP %d", code)
+	if rerr != nil {
+		revNote = "revoke failed: " + rerr.Error()
+	}
