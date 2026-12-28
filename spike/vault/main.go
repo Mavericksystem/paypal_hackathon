@@ -96,6 +96,7 @@ func (c *client) fetchToken(ctx context.Context) error {
 	var t struct {
 		AccessToken string `json:"access_token"`
 		ExpiresIn   int    `json:"expires_in"`
+		Scope       string `json:"scope"`
 	}
 	if err := json.Unmarshal(raw, &t); err != nil {
 		return fmt.Errorf("decode token: %w", err)
@@ -104,7 +105,7 @@ func (c *client) fetchToken(ctx context.Context) error {
 		return fmt.Errorf("token response had no access_token")
 	}
 	c.token = t.AccessToken // never printed
-	fmt.Printf("[token] ok expires_in=%ds\n", t.ExpiresIn)
+	fmt.Printf("[token] ok expires_in=%ds\n[token] scope: %s\n", t.ExpiresIn, t.Scope)
 	return nil
 }
 
@@ -282,7 +283,7 @@ func (s *spike) amt(v string) map[string]string {
 }
 
 type vaultInfo struct {
-	id, status, deleteHref, payee string
+	id, status, deleteHref, selfHref, payee string
 }
 
 func (s *spike) vault(ctx context.Context, amount string, wait time.Duration) (vaultInfo, error) {
@@ -379,9 +380,11 @@ func (s *spike) vault(ctx context.Context, amount string, wait time.Duration) (v
 		return vi, fmt.Errorf("no vault id in the capture response, check that Vault is enabled on the REST app")
 	}
 	for _, l := range v.Links {
-		if strings.EqualFold(l.Method, "DELETE") {
+		switch {
+		case strings.EqualFold(l.Method, "DELETE"):
 			vi.deleteHref = l.Href
-			break
+		case strings.EqualFold(l.Method, "GET") && l.Rel == "self":
+			vi.selfHref = l.Href
 		}
 	}
 	vi.id, vi.status, vi.payee = v.ID, v.Status, co.payee()
@@ -634,6 +637,13 @@ func run() error {
 	}
 	add(n4, b.verified, "amount "+*amountB+" "+*currency+", capture "+b.captureID)
 
+	if vi.selfHref != "" && checkLink(vi.selfHref) == nil {
+		if g, err := c.doURL(ctx, http.MethodGet, vi.selfHref, nil, ""); err != nil {
+			fmt.Printf("[diag] GET vault token failed: %v\n", err)
+		} else {
+			c.show("DIAG: GET vault token (self link)", g)
+		}
+	}
 	revokeTried = true
 	code, rerr := s.revoke(ctx, vi.deleteHref)
 	revNote := fmt.Sprintf("DELETE returned HTTP %d", code)
